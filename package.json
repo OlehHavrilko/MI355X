@@ -1,0 +1,13 @@
+{
+  "name": "mi355x-viewer",
+  "private": true,
+  "scripts": {
+    "build": "esbuild docs/viewer.js --bundle --format=esm --minify --legal-comments=eof --outfile=docs/viewer.min.js"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

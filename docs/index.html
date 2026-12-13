@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="3D-путешествие от машинного зала до кремния внутри AMD Instinct MI355X.">
+  <title>MI355X · От стойки до кремния</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #e9edf5; background: #10151e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 76rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+    h1 { margin: 0; max-width: 18ch; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.04; }
+    p { max-width: 62ch; line-height: 1.6; color: #bdc7d8; }
+    .viewer { margin: 1.5rem 0 2rem; border: 1px solid #344258; border-radius: 12px; overflow: hidden; }
+    .viewport { position: relative; }
+    canvas { display: block; width: 100%; height: clamp(300px, 56vh, 620px); touch-action: none; }
+    #status { position: absolute; inset: auto 1rem .25rem; pointer-events: none; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem; }
+    .controls label { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+    .controls input { max-width: 45vw; }
+    select { max-width: min(24rem, 73vw); min-height: 44px; padding: .5rem; font: inherit; }
+    button:disabled { opacity: .55; cursor: default; }
+    #part-info { padding: 0 1rem 1rem; }
+    #part-info h2, #part-info p { margin: .35rem 0; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0a0e15; border-radius: 12px; }
+    h2 { margin: 1.5rem 0 .75rem; font-size: 1rem; }
+    ul { display: flex; flex-wrap: wrap; gap: .6rem; padding: 0; margin: 0; list-style: none; }
+    button { display: flex; gap: .65rem; align-items: center; min-height: 44px; padding: .55rem .8rem;
+      border: 1px solid #445269; border-radius: 7px; background: #1b2432; color: inherit; font: inherit; cursor: pointer; }
+    button:hover, button[aria-current="true"] { border-color: #8ed4ef; background: #23394a; }
+    button:focus-visible, video:focus-visible { outline: 3px solid #8ed4ef; outline-offset: 3px; }
+    time { color: #9cdeef; font-variant-numeric: tabular-nums; }
+    a { color: #9cdeef; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MI355X. От стойки до кремния</h1>
+    <p>От машинного зала и выдвижного серверного узла до корпуса GPU, чиплетов и кристаллической решётки.</p>
+    <section class="viewer" aria-label="Интерактивная 3D-модель">
+      <div class="viewport">
+        <canvas id="model" aria-label="Модель MI355X. Перетаскивайте для вращения, нажимайте на детали для осмотра."></canvas>
+        <p id="status" role="status">Загрузка 3D-модели…</p>
+      </div>
+      <div class="controls">
+        <button id="play" type="button" disabled>Разобрать</button>
+        <label>Разбор <input id="progress" type="range" min="0" max="1" value="0" step="0.002" disabled></label>
+        <button id="reset-view" type="button" disabled>Общий вид</button>
+      </div>
+      <div class="controls">
+        <label>Деталь <select id="parts" disabled><option value="">Весь модуль</option></select></label>
+        <button id="isolate" type="button" aria-pressed="false" disabled>Изолировать</button>
+      </div>
+      <div id="part-info" aria-live="polite">
+        <h2 id="part-title">Модуль OAM</h2>
+        <p id="part-description">Выберите деталь на модели или в списке.</p>
+      </div>
+    </section>
+    <h2>Обзор от дата-центра до кремния</h2>
+    <video id="film" controls playsinline preload="metadata" poster="mi355x-poster.png" aria-label="Ролик о MI355X">
+      <source src="mi355x.mp4" type="video/mp4">
+      <a href="mi355x.mp4">Открыть ролик</a>
+    </video>
+    <nav aria-labelledby="chapters-title">
+      <h2 id="chapters-title">Главы</h2>
+      <ul id="chapters">
+        <li><button type="button" data-start="0" aria-current="true"><time>0:00</time>Кампус</button></li>
+        <li><button type="button" data-start="5"><time>0:05</time>Машинный зал</button></li>
+        <li><button type="button" data-start="7.5"><time>0:07.5</time>Стойка</button></li>
+        <li><button type="button" data-start="10"><time>0:10</time>Сервер</button></li>
+        <li><button type="button" data-start="12.5"><time>0:12.5</time>Модуль OAM</button></li>
+        <li><button type="button" data-start="15"><time>0:15</time>Восемь масштабов</button></li>
+      </ul>
+    </nav>
+    <p>Геометрия внутренних слоёв и микромасштабы показаны как учебная реконструкция.</p>
+  </main>
+  <script>
+    const film = document.querySelector('#film');
+    const chapters = [...document.querySelectorAll('#chapters button')];
+
+    function showChapter(position) {
+      const active = chapters.findLast(chapter => Number(chapter.dataset.start) <= position);
+      chapters.forEach(chapter => chapter.setAttribute('aria-current', String(chapter === active)));
+    }
+
+    for (const chapter of chapters) {
+      chapter.addEventListener('click', () => {
+        film.currentTime = Number(chapter.dataset.start);
+        showChapter(film.currentTime);
+        film.play().catch(() => {});
+      });
+    }
+
+    film.addEventListener('timeupdate', () => showChapter(film.currentTime));
+  </script>
+  <script type="module" src="viewer.min.js"></script>
+</body>
+</html>
